@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import ValidationMetrics from "./ValidationMetrics";
 import {
   fetchHealth,
   fetchHistory,
@@ -1408,6 +1409,7 @@ export default function App() {
             </div>
           </div>
 
+          <ValidationMetrics />
           <section className="panel-card overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-white">

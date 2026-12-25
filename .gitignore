@@ -11,6 +11,7 @@ __pycache__/
 # Data
 data/raw_images/*
 data/processed_images/*
+data/validation_demo/labels/*.cache
 outputs/*
 # Model weights
 *.pt
