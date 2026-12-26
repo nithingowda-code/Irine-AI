@@ -83,32 +83,10 @@ def _split_has_images(paths: list[Path] | None) -> bool:
 
 
 def _segmentation_metrics(results: Any) -> dict[str, float]:
-    """Extract mask precision, recall, mAP50, and mAP50-95 from YOLO results."""
-    metric = getattr(results, "seg", None)
-    values = {
-        "precision": getattr(metric, "mp", None),
-        "recall": getattr(metric, "mr", None),
-        "mAP50": getattr(metric, "map50", None),
-        "mAP50-95": getattr(metric, "map", None),
-    }
+    """Extract mask metrics, including aggregate F1, from YOLO results."""
+    from src.segmentation_metrics import mask_metrics
 
-    result_dict = getattr(results, "results_dict", {})
-    metric_keys = {
-        "precision": "metrics/precision(M)",
-        "recall": "metrics/recall(M)",
-        "mAP50": "metrics/mAP50(M)",
-        "mAP50-95": "metrics/mAP50-95(M)",
-    }
-    for name, result_key in metric_keys.items():
-        if values[name] is None and isinstance(result_dict, dict):
-            values[name] = result_dict.get(result_key)
-    missing = [name for name, value in values.items() if value is None]
-    if missing:
-        raise RuntimeError(
-            "Ultralytics did not return segmentation metrics: "
-            + ", ".join(missing)
-        )
-    return {name: float(value) for name, value in values.items()}
+    return mask_metrics(results)
 
 
 def _find_best_checkpoint(train_results: Any, model: Any) -> Path:
@@ -138,6 +116,7 @@ def _print_metrics(split: str, metrics: dict[str, float]) -> None:
         f"{split} mask metrics: "
         f"Precision={metrics['precision']:.4f}, "
         f"Recall={metrics['recall']:.4f}, "
+        f"F1={metrics['f1']:.4f}, "
         f"mAP50={metrics['mAP50']:.4f}, "
         f"mAP50-95={metrics['mAP50-95']:.4f}"
     )

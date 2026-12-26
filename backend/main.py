@@ -1,6 +1,7 @@
 """FastAPI endpoints for 2D measurement, live tracking, and inspection history."""
 
 from contextlib import asynccontextmanager
+import logging
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -15,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend import database
 from backend.exports import build_csv, build_pdf
+from src.demo_evaluation import evaluate_demo
 from src.packaging import process_packaging_chat
 from src.preprocessing import capture_background
 from backend.schemas import (
@@ -70,6 +72,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.post("/api/evaluation/demo")
+def evaluate_validation_demo() -> dict:
+    """Evaluate the bundled checkpoint on the labeled synthetic dataset."""
+    try:
+        return evaluate_demo()
+    except Exception as error:
+        logging.getLogger(__name__).exception("Synthetic validation failed")
+        raise HTTPException(status_code=503, detail="Validation failed. Check the backend logs and bundled checkpoint.") from error
 
 
 def _model_readiness() -> tuple[str, bool]:

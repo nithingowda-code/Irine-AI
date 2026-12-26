@@ -192,3 +192,24 @@ browser redraws the latest segmentation polygons, tracked boxes, and dimension
 pills at display refresh rate. Per-track length and width use an exponential
 moving average to reduce frame-to-frame jitter. Actual inference latency
 depends on available hardware.
+
+
+### Segmentation precision, recall and F1
+
+The React dashboard includes **Model validation metrics**. Select **Evaluate sample dataset**
+to run `best.pt` on the eight labeled synthetic validation images in
+`data/validation_demo`. The first evaluation may take a minute on CPU. Scores
+are mask metrics from Ultralytics validation and do not establish real-world
+accuracy. The dataset includes a separate four-image training split and can be
+regenerated with `python scripts/generate_validation_demo.py`.
+
+Training validation prints mask precision, recall, F1, mAP50 and mAP50-95.
+To evaluate an existing segmentation checkpoint on a labeled Ultralytics dataset:
+
+    python -m src.segmentation_metrics --model models/segmentation/best.pt --data data/dataset.yaml --split val --output outputs/mask_metrics.json
+
+Use --split test when the dataset YAML defines a test split. The optional JSON
+report contains scores on a 0–1 scale. F1 is the harmonic mean of the aggregate
+mask precision and recall returned by Ultralytics. It is not a per-class average
+of F1 scores. Metrics require labeled segmentation masks and are not computed
+from an unlabeled webcam frame.
